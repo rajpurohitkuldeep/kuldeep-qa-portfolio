@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   X,
   CheckCircle2,
@@ -15,6 +15,7 @@ import {
   Mail,
   Phone,
   ShieldCheck,
+  Share2,
 } from "lucide-react";
 import {
   analyzeJobFit,
@@ -24,6 +25,7 @@ import {
   type FitTier,
 } from "@/lib/jdFitScorer";
 import { buildFitReportPdfBlob } from "@/lib/fitReportPdf";
+import { buildShareableFitSummary } from "@/lib/shareableFitSummary";
 
 interface RoleFitModalProps {
   isOpen: boolean;
@@ -89,18 +91,20 @@ export function RoleFitModal({ isOpen, onClose }: RoleFitModalProps) {
   const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState<FitAnalysisResult | null>(null);
   const [copied, setCopied] = useState(false);
+  const [sharedCopied, setSharedCopied] = useState(false);
 
-  const resetModalState = () => {
+  const resetModalState = useCallback(() => {
     setJdText("");
     setAnalyzing(false);
     setResult(null);
     setCopied(false);
-  };
+    setSharedCopied(false);
+  }, []);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     resetModalState();
     onClose();
-  };
+  }, [onClose, resetModalState]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -112,7 +116,7 @@ export function RoleFitModal({ isOpen, onClose }: RoleFitModalProps) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  });
+  }, [isOpen, handleClose, resetModalState]);
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? "hidden" : "";
@@ -146,7 +150,18 @@ export function RoleFitModal({ isOpen, onClose }: RoleFitModalProps) {
     try {
       await navigator.clipboard.writeText(result.copyableReport);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard restricted
+    }
+  };
+
+  const handleCopyShareSummary = async () => {
+    if (!result) return;
+    try {
+      await navigator.clipboard.writeText(buildShareableFitSummary(result));
+      setSharedCopied(true);
+      window.setTimeout(() => setSharedCopied(false), 2000);
     } catch {
       // Clipboard restricted
     }
@@ -233,7 +248,7 @@ export function RoleFitModal({ isOpen, onClose }: RoleFitModalProps) {
               {PORTFOLIO_CONTACT.email}
             </a>
             <a
-              href={`tel:${PORTFOLIO_CONTACT.phone.replace(/\s+/g, "")}`}
+              href={`tel:${PORTFOLIO_CONTACT.phone}`}
               className="inline-flex items-center gap-1.5 hover:text-[#34D399]"
             >
               <Phone className="h-3.5 w-3.5 text-[#818CF8]" />
@@ -481,6 +496,24 @@ export function RoleFitModal({ isOpen, onClose }: RoleFitModalProps) {
                 </button>
 
                 <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleCopyShareSummary}
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#818CF8]/35 bg-[#818CF8]/10 px-4 py-2.5 text-sm font-medium text-[#C7D2FE] transition hover:border-[#818CF8]/70 hover:text-white"
+                  >
+                    {sharedCopied ? (
+                      <>
+                        <Check className="h-4 w-4 text-[#34D399]" />
+                        <span className="text-[#34D399]">Summary Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="h-4 w-4 text-[#818CF8]" />
+                        <span>Copy Shareable Summary</span>
+                      </>
+                    )}
+                  </button>
+
                   <button
                     type="button"
                     onClick={handleCopyReport}
