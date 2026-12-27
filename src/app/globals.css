@@ -1,26 +1,58 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --qa-bg: #0E1015;
+  --qa-surface: #171A22;
+  --qa-surface-elevated: #1D212C;
+  --qa-ink: #ECEEF2;
+  --qa-ink-muted: #A1A9B8;
+  --qa-border: rgba(236, 238, 242, 0.12);
+  --qa-pass: #34D399;
+  --qa-indigo: #818CF8;
+  --qa-defect: #F87171;
+  --qa-glow-a: rgba(52, 211, 153, 0.14);
+  --qa-glow-b: rgba(129, 140, 248, 0.14);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  background-color: var(--qa-bg);
+  color: var(--qa-ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--qa-bg);
+  color: var(--qa-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes qaGlowDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.06);
+  }
+}
+
+.qa-ambient-glow {
+  animation: qaGlowDrift 14s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qa-ambient-glow {
+    animation: none;
+  }
+}
+
+body.spec-mode .spec-outline {
+  outline: 1px dashed rgba(129, 140, 248, 0.45);
+  outline-offset: -1px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--qa-pass);
+  outline-offset: 2px;
 }
