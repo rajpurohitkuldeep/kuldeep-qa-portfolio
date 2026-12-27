@@ -53,6 +53,15 @@ interface SignalRule {
   weight?: number;
 }
 
+interface EcosystemRule {
+  id: string;
+  term: string;
+  keywords: string[];
+  isHardBlockerWhenInTitle: boolean;
+  penalty: number;
+  note: string;
+}
+
 const CORE_QA_SIGNALS: SignalRule[] = [
   { keywords: ["manual testing", "manual qa", "functional testing", "functional"], label: "Manual & Functional QA", weight: 1.3 },
   { keywords: ["regression", "smoke", "sanity"], label: "Regression / Smoke / Sanity", weight: 1.2 },
@@ -67,6 +76,8 @@ const AUTOMATION_SIGNALS: SignalRule[] = [
   { keywords: ["selenium", "webdriver"], label: "Selenium WebDriver", weight: 1.5 },
   { keywords: ["java"], label: "Java", weight: 1.4 },
   { keywords: ["pom", "page object model", "page object", "@findby"], label: "Page Object Model (POM)", weight: 1.3 },
+  { keywords: ["playwright"], label: "Playwright (Active)", weight: 1.3 },
+  { keywords: ["appium"], label: "Appium (Working Knowledge)", weight: 1.2 },
   { keywords: ["rest assured", "restassured", "api testing", "api automation", "postman", "swagger", "rest api"], label: "REST Assured & API Testing", weight: 1.4 },
   { keywords: ["bdd", "cucumber", "gherkin", "step definition"], label: "BDD / Cucumber", weight: 1.2 },
   { keywords: ["testng", "junit", "maven", "gradle"], label: "TestNG / JUnit / Build Tools", weight: 1.0 },
@@ -75,53 +86,144 @@ const AUTOMATION_SIGNALS: SignalRule[] = [
 ];
 
 const DOMAIN_PLATFORM_SIGNALS: SignalRule[] = [
-  { keywords: ["android", "ios", "mobile", "mobile app", "app testing", "capp"], label: "Android & iOS Mobile QA", weight: 1.5 },
+  { keywords: ["android", "ios", "mobile", "mobile app", "app testing", "capp", "appium"], label: "Android & iOS Mobile QA", weight: 1.5 },
   { keywords: ["cx", "customer experience", "customer support", "onboarding", "support portal", "freshchat", "nakama"], label: "CX, Onboarding & Support Flows", weight: 1.5 },
-  { keywords: ["web", "web app", "browser", "cross-browser", "responsive"], label: "Web & Cross-Browser QA", weight: 1.2 },
+  { keywords: ["web", "web app", "browser", "cross-browser", "responsive", "playwright", "selenium"], label: "Web & Cross-Browser QA", weight: 1.2 },
   { keywords: ["consumer", "b2c", "high-traffic", "high traffic", "product", "automotive"], label: "Consumer B2C Platforms", weight: 1.1 },
-  { keywords: ["portal", "dashboard", "admin", "crm"], label: "Internal & Support Portals", weight: 1.1 },
+  { keywords: ["portal", "dashboard", "admin", "crm"], label: "Internal & Support Portals", weight: 1.0 },
   { keywords: ["wordpress", "cms", "lms", "elementor"], label: "CMS / Web Platforms", weight: 0.8 },
 ];
 
 const OWNERSHIP_PROCESS_SIGNALS: SignalRule[] = [
   { keywords: ["shift-left", "shift left", "early testing"], label: "Shift-Left Testing", weight: 1.3 },
+  { keywords: ["performance testing", "load testing", "jmeter", "k6", "gatling", "loadrunner"], label: "Performance & Load Testing", weight: 1.2 },
   { keywords: ["agile", "scrum", "sprint", "kanban", "pod"], label: "Agile / Pod Delivery", weight: 1.1 },
-  { keywords: ["cross-functional", "cross team", "cross-team", "developers", "product manager", "stakeholder"], label: "Cross-Team Collaboration", weight: 1.2 },
+  { keywords: ["cross-functional", "cross team", "cross-team", "developers", "product manager", "stakeholder", "business analyst", "sme"], label: "Cross-Team Collaboration", weight: 1.2 },
   { keywords: ["debug", "debugging", "log", "charles", "proxy", "network", "devtools", "inspect"], label: "Cross-Platform Debugging", weight: 1.2 },
   { keywords: ["senior", "lead", "mentor", "ownership", "independent"], label: "Senior Ownership", weight: 1.1 },
-  { keywords: ["ai", "llm", "voice", "tts", "prompt", "python", "livekit", "elevenlabs"], label: "AI-Augmented QA & Tools", weight: 1.0 },
 ];
 
-const KNOWN_GAP_CHECKS: Array<{ keywords: string[]; term: string; note: string }> = [
+// Universal registry of specialized platforms, ERPs, CRMs & tools NOT in Kuldeep's verified work history
+const UNVERIFIED_ECOSYSTEMS: EcosystemRule[] = [
   {
-    keywords: ["playwright"],
-    term: "Playwright",
-    note: "Primary automation history is Selenium (Java) + POM; Playwright ramp-up is typically fast given strong E2E and locator fundamentals.",
+    id: "salesforce",
+    term: "Salesforce Ecosystem (LWC, Apex, Flow, Sharing Models)",
+    keywords: [
+      "salesforce",
+      "lwc",
+      "lightning web component",
+      "lightning web components",
+      "apex",
+      "salesforce flow",
+      "soql",
+      "sosl",
+      "sfdc",
+      "certinia",
+      "financialforce",
+      "managed package",
+      "visualforce",
+      "sales cloud",
+      "service cloud",
+    ],
+    isHardBlockerWhenInTitle: true,
+    penalty: 3.2,
+    note: "No hands-on Salesforce, LWC, Apex, Flow, sharing model, or Certinia PSA experience in verified work history. Only general QA fundamentals (regression, UAT, defect triage) transfer.",
   },
   {
-    keywords: ["cypress"],
+    id: "sap",
+    term: "SAP / S/4HANA / ABAP",
+    keywords: ["sap", "s/4hana", "s4hana", "abap", "sap fiori", "sap hana", "bw/4hana", "ecc"],
+    isHardBlockerWhenInTitle: true,
+    penalty: 3.2,
+    note: "No SAP/ERP implementation or ABAP/Fiori testing experience in verified work history.",
+  },
+  {
+    id: "servicenow",
+    term: "ServiceNow",
+    keywords: ["servicenow", "itsm", "cmdb", "glide"],
+    isHardBlockerWhenInTitle: true,
+    penalty: 2.8,
+    note: "No hands-on ServiceNow platform administration or workflow testing in verified work history.",
+  },
+  {
+    id: "workday",
+    term: "Workday",
+    keywords: ["workday", "workday hcm", "eib", "workday studio"],
+    isHardBlockerWhenInTitle: true,
+    penalty: 3.0,
+    note: "No Workday HCM/Finance testing experience in verified work history.",
+  },
+  {
+    id: "dynamics",
+    term: "Microsoft Dynamics 365 / Power Platform",
+    keywords: ["dynamics 365", "d365", "power platform", "power automate", "power apps", "dataverse"],
+    isHardBlockerWhenInTitle: true,
+    penalty: 2.8,
+    note: "No Dynamics 365 or Power Platform testing experience in verified work history.",
+  },
+  {
+    id: "guidewire",
+    term: "Guidewire (PolicyCenter / ClaimCenter)",
+    keywords: ["guidewire", "policycenter", "claimcenter", "billingcenter", "gosu"],
+    isHardBlockerWhenInTitle: true,
+    penalty: 3.0,
+    note: "No Guidewire insurance suite testing experience in verified work history.",
+  },
+  {
+    id: "oracle-erp",
+    term: "Oracle EBS / NetSuite / PeopleSoft",
+    keywords: ["oracle ebs", "netsuite", "peoplesoft", "oracle fusion", "oracle erp"],
+    isHardBlockerWhenInTitle: true,
+    penalty: 3.0,
+    note: "No Oracle ERP / NetSuite / PeopleSoft testing experience in verified work history.",
+  },
+  {
+    id: "mainframe",
+    term: "Mainframe / COBOL",
+    keywords: ["mainframe", "cobol", "jcl", "cics", "db2 z/os"],
+    isHardBlockerWhenInTitle: true,
+    penalty: 3.4,
+    note: "No Mainframe/COBOL/JCL testing experience in verified work history.",
+  },
+  {
+    id: "embedded",
+    term: "Embedded / Firmware / Hardware QA",
+    keywords: ["embedded", "firmware", "hil", "can bus", "rtos", "pcb", "hardware testing", "iot device"],
+    isHardBlockerWhenInTitle: true,
+    penalty: 3.2,
+    note: "Portfolio covers software, mobile (Android/iOS), web, and API QA rather than embedded/hardware testing.",
+  },
+  {
+    id: "data-etl",
+    term: "Data Engineering / ETL / Warehouse QA",
+    keywords: ["etl", "snowflake", "databricks", "pyspark", "airflow", "bigquery", "data warehouse", "informatica"],
+    isHardBlockerWhenInTitle: true,
+    penalty: 2.6,
+    note: "No dedicated ETL/data warehouse pipeline testing highlighted in verified work history.",
+  },
+  {
+    id: "cypress",
     term: "Cypress",
-    note: "Core web automation is Selenium (Java); Cypress/JS-first roles may require brief framework onboarding.",
+    keywords: ["cypress"],
+    isHardBlockerWhenInTitle: false,
+    penalty: 0.5,
+    note: "Primary automation stack is Selenium (Java) + POM and Playwright; Cypress/JS-first roles require brief framework onboarding.",
   },
   {
-    keywords: ["jmeter", "k6", "gatling", "loadrunner", "performance testing", "load testing"],
-    term: "Performance / Load Testing (JMeter / k6)",
-    note: "Not a primary highlighted stack in the portfolio; clarify whether load testing is core or nice-to-have.",
-  },
-  {
-    keywords: ["security testing", "penetration", "pentest", "owasp", "burp"],
+    id: "security",
     term: "Security / Pentesting",
-    note: "Portfolio focuses on functional, API, CX, and automation QA rather than dedicated security testing.",
+    keywords: ["security testing", "penetration", "pentest", "owasp", "burp"],
+    isHardBlockerWhenInTitle: false,
+    penalty: 1.0,
+    note: "Portfolio focuses on functional, API, CX, automation, and performance QA rather than dedicated security testing.",
   },
   {
-    keywords: ["kubernetes", "terraform", "aws cdk", "helm", "devops engineer"],
+    id: "devops",
     term: "Deep Cloud / Infra DevOps",
+    keywords: ["kubernetes", "terraform", "aws cdk", "helm", "devops engineer"],
+    isHardBlockerWhenInTitle: false,
+    penalty: 0.8,
     note: "Strong on QA/release engineering, less focused on dedicated infrastructure/DevOps administration.",
-  },
-  {
-    keywords: ["appium"],
-    term: "Appium",
-    note: "Strong manual/debugging depth across Android & iOS CX apps; confirm whether automated Appium coverage is mandatory on day one.",
   },
 ];
 
@@ -152,8 +254,8 @@ export function extractRequirementTitle(rawText: string): string {
     .filter(Boolean);
 
   const rolePatterns = [
-    /(?:role|position|job\s*title|hiring(?:\s+for)?|looking\s+for(?:\s+a|\s+an)?)\s*[:\-–]?\s*([A-Za-z0-9/&(),.\s-]{4,70})/i,
-    /\b((?:principal|staff|lead|senior|sr\.?|associate|mid-level)?\s*(?:qa|sdet|quality\s+assurance|test|automation|mobile|api|performance|release)\s*(?:engineer|architect|analyst|specialist|lead)(?:\s*[-–/]\s*[A-Za-z0-9+\s]+)?)/i,
+    /(?:title|role|position|job\s*title|hiring(?:\s+for)?|looking\s+for(?:\s+a|\s+an)?)\s*[:\-–]?\s*([A-Za-z0-9/&(),.\s-]{4,70})/i,
+    /\b((?:principal|staff|lead|senior|sr\.?|associate|mid-level)?\s*(?:salesforce|sap|servicenow|workday|dynamics|guidewire|playwright|appium|qa|sdet|quality\s+assurance|test|automation|mobile|api|performance|release)\s*(?:qa|engineer|architect|analyst|specialist|lead)(?:\s*[-–/]\s*[A-Za-z0-9+\s]+)?)/i,
   ];
 
   for (const line of lines.slice(0, 8)) {
@@ -168,20 +270,6 @@ export function extractRequirementTitle(rawText: string): string {
           return cleaned;
         }
       }
-    }
-  }
-
-  const lower = rawText.toLowerCase();
-  const stackHints: Array<[string[], string]> = [
-    [["playwright", "cypress"], "Web Automation QA"],
-    [["selenium", "java"], "Selenium Java SDET"],
-    [["rest assured", "api testing"], "API & Automation QA"],
-    [["android", "ios", "cx"], "Mobile CX QA"],
-  ];
-
-  for (const [keywords, title] of stackHints) {
-    if (keywords.some((kw) => matchesKeyword(lower, kw))) {
-      return title;
     }
   }
 
@@ -227,68 +315,59 @@ function isGibberishOrLowSignal(text: string, words: string[]): boolean {
 
   const knownTerms = [
     "test", "testing", "qa", "quality", "automation", "api", "mobile", "android", "ios",
-    "web", "selenium", "java", "bdd", "cucumber", "agile", "scrum", "sprint", "bug", "defect",
-    "release", "regression", "end-to-end", "e2e", "customer", "experience", "support", "team",
-    "experience", "requirements", "responsibilities", "skills", "engineer", "sdet", "ci", "cd",
-    "git", "jira", "sql", "rest", "assured", "framework", "verification", "validation", "product",
+    "web", "selenium", "java", "playwright", "appium", "bdd", "cucumber", "agile", "scrum",
+    "sprint", "bug", "defect", "release", "regression", "end-to-end", "e2e", "customer",
+    "experience", "support", "team", "requirements", "responsibilities", "skills", "engineer",
+    "sdet", "uat", "data", "performance", "load",
   ];
   return countKeywordHits(text, knownTerms) === 0;
 }
 
-function buildBestEvidenceAcrossPortfolio(text: string): EvidenceMatch[] {
+function buildBestEvidenceAcrossPortfolio(
+  text: string,
+  hasHardEcosystemBlocker: boolean
+): EvidenceMatch[] {
   const candidates: EvidenceMatch[] = [
     {
-      area: "Automation & API Engineering",
-      source: "SDET Stack · 60% Manual / 40% Automation",
+      area: "Selenium, Java, POM & BDD Automation",
+      source: "SDET Framework · Web & API Suite",
       detail:
-        "Selenium WebDriver with Java, Page Object Model (@FindBy), BDD/Cucumber step definitions, shift-left testing, and REST Assured API validation.",
+        "Hands-on Selenium WebDriver with Java, Page Object Model (@FindBy) architecture, BDD/Cucumber step definitions, regression suites, and REST Assured API checks.",
       relevanceScore:
         countKeywordHits(text, [
-          "selenium", "java", "pom", "page object", "bdd", "cucumber", "automation",
-          "sdet", "framework", "rest assured", "api", "testng", "junit", "ci/cd",
-        ]) + 2.2,
-    },
-    {
-      area: "Technical Builder & AI/Voice Systems",
-      source: "Portfolio Engineering · sonus & QA Tooling",
-      detail:
-        "Real-time Python TTS/voice agent pipeline (LiveKit, ElevenLabs), multilingual normalization, UX friction audits, and Next.js/TypeScript full-stack delivery.",
-      relevanceScore:
-        countKeywordHits(text, [
-          "ai", "llm", "python", "voice", "tts", "architecture", "tooling", "debug",
-          "performance", "typescript", "next.js", "ux",
-        ]) + 2.0,
+          "selenium", "webdriver", "java", "pom", "page object", "bdd", "cucumber",
+          "automation", "sdet", "framework", "rest assured", "api", "testng", "junit",
+          "ci/cd", "playwright", "e2e", "end-to-end",
+        ]) + 1.5,
     },
     {
       area: "CX & Mobile App Pod QA",
       source: "Alphabin Tech Consulting · SolarSquare CX",
       detail:
-        "End-to-end CApp pod testing, onboarding flows, Android/iOS debugging, consumer escalations, and Nakama customer support portal replacing Freshchat.",
-      relevanceScore:
-        countKeywordHits(text, [
-          "cx", "customer", "onboarding", "support", "escalation", "capp", "freshchat",
-          "nakama", "android", "ios", "mobile",
-        ]) + 1.5,
+        "End-to-end CApp pod testing, onboarding flows, Android/iOS debugging (with Appium working knowledge), consumer escalations, and Nakama support portal replacing Freshchat.",
+      relevanceScore: countKeywordHits(text, [
+        "cx", "customer", "onboarding", "support", "escalation", "capp", "freshchat",
+        "nakama", "android", "ios", "mobile", "appium",
+      ]),
     },
     {
       area: "High-Traffic Consumer QA",
       source: "Vehicle Info. · CARS24 Group (ended June 2026)",
       detail:
         "Functional, regression, smoke, and cross-platform release QA across consumer automotive journeys and live production touchpoints.",
-      relevanceScore:
-        countKeywordHits(text, [
-          "consumer", "automotive", "regression", "release", "production", "web", "mobile", "b2c",
-        ]) + 1.2,
+      relevanceScore: countKeywordHits(text, [
+        "consumer", "automotive", "regression", "release", "production", "web", "mobile", "b2c",
+      ]),
     },
     {
-      area: "Multi-Domain Release & Delivery QA",
+      area: "Performance, Load & Release Governance",
       source: "Kamaldhari · Narola · Weingenious",
       detail:
-        "Broad QA ownership across web portals, CMS/WordPress/LMS platforms, defect triage, test planning, and Agile cross-functional release cycles.",
-      relevanceScore:
-        countKeywordHits(text, [
-          "agile", "scrum", "jira", "test plan", "test case", "wordpress", "cms", "lms", "portal",
-        ]) + 1.0,
+        "Test planning, load/performance handling, UAT coordination, defect triage, persona/role checks, and cross-functional Agile release sign-offs.",
+      relevanceScore: countKeywordHits(text, [
+        "performance", "load", "jmeter", "k6", "uat", "test plan", "test case", "defect",
+        "triage", "business analyst", "sme", "agile", "scrum",
+      ]),
     },
   ];
 
@@ -296,25 +375,11 @@ function buildBestEvidenceAcrossPortfolio(text: string): EvidenceMatch[] {
     (a, b) => (b.relevanceScore ?? 0) - (a.relevanceScore ?? 0)
   );
 
-  const mustIncludeAreas = [
-    "Automation & API Engineering",
-    "Technical Builder & AI/Voice Systems",
-  ];
-  const picked: EvidenceMatch[] = [];
-
-  for (const area of mustIncludeAreas) {
-    const match = sorted.find((item) => item.area === area);
-    if (match) picked.push(match);
+  if (hasHardEcosystemBlocker) {
+    return sorted.filter((c) => (c.relevanceScore ?? 0) > 0).slice(0, 2);
   }
 
-  for (const item of sorted) {
-    if (picked.length >= 4) break;
-    if (!picked.some((p) => p.area === item.area)) {
-      picked.push(item);
-    }
-  }
-
-  return picked;
+  return sorted.slice(0, 4);
 }
 
 export function analyzeJobFit(rawText: string): FitAnalysisResult {
@@ -323,6 +388,7 @@ export function analyzeJobFit(rawText: string): FitAnalysisResult {
   const words = cleaned ? cleaned.split(/\s+/).filter(Boolean) : [];
   const wordCount = words.length;
   const requirementTitle = extractRequirementTitle(cleaned);
+  const titleLower = requirementTitle.toLowerCase();
 
   if (isGibberishOrLowSignal(normalized, words)) {
     const dimensions: DimensionScore[] = [
@@ -331,48 +397,64 @@ export function analyzeJobFit(rawText: string): FitAnalysisResult {
       { id: "domain", label: "Domain & Platform Fit", score: 1.0, weight: 24, matchedSignals: [], summary: "No platform/domain requirements detected." },
       { id: "ownership", label: "Ownership & Shift-Left Process", score: 1.0, weight: 18, matchedSignals: [], summary: "No engineering process context found." },
     ];
-    const matchedEvidence = buildBestEvidenceAcrossPortfolio("");
-    const verdictTitle = "Insufficient Requirement Signal";
-    const verdictSummary =
-      "The submitted text does not contain enough verifiable engineering or QA requirements (minimum 50 meaningful words required).";
-    const recommendedAction =
-      "Paste a complete role specification with responsibilities, stack, and domain expectations to generate a valid compatibility score.";
-
     return {
       requirementTitle,
       overallScore: 1.5,
       tier: "Low",
-      verdictTitle,
-      verdictSummary,
+      verdictTitle: "Insufficient Requirement Signal",
+      verdictSummary:
+        "The submitted text does not contain enough verifiable engineering or QA requirements (minimum 50 meaningful words required).",
       wordCount,
       dimensions,
-      matchedEvidence,
+      matchedEvidence: [],
       gaps: [
         {
           term: "Missing Scope",
           note: "Provide at least 50 words describing testing scope, automation stack, platforms, or team expectations.",
         },
       ],
-      recommendedAction,
-      copyableReport: [
-        `${PORTFOLIO_CONTACT.name} - ${PORTFOLIO_CONTACT.role} - ${requirementTitle} - Fit Check Report`,
-        `Score: 1.5 / 10 (Low)`,
-        verdictSummary,
-        `Recommendation: ${recommendedAction}`,
-      ].join("\n"),
+      recommendedAction:
+        "Paste a complete role specification with responsibilities, stack, and domain expectations to generate a valid compatibility score.",
+      copyableReport: `${PORTFOLIO_CONTACT.name} - Insufficient Requirement Signal (1.5/10 Low)`,
     };
   }
 
-  const qa = scoreGroup(normalized, CORE_QA_SIGNALS, 4.2, 4.5);
-  const auto = scoreGroup(normalized, AUTOMATION_SIGNALS, 3.8, 4.8);
-  const domain = scoreGroup(normalized, DOMAIN_PLATFORM_SIGNALS, 4.0, 4.2);
-  const process = scoreGroup(normalized, OWNERSHIP_PROCESS_SIGNALS, 4.4, 3.8);
+  const detectedEcosystems = UNVERIFIED_ECOSYSTEMS.filter((eco) =>
+    eco.keywords.some((kw) => matchesKeyword(normalized, kw))
+  );
 
-  const gaps: GapItem[] = KNOWN_GAP_CHECKS.filter((check) =>
-    check.keywords.some((kw) => matchesKeyword(normalized, kw))
-  ).map(({ term, note }) => ({ term, note }));
+  const hardBlockers = detectedEcosystems.filter(
+    (eco) =>
+      eco.isHardBlockerWhenInTitle &&
+      (eco.keywords.some((kw) => matchesKeyword(titleLower, kw)) ||
+        countKeywordHits(normalized, eco.keywords) >= 2)
+  );
 
-  const gapPenalty = Math.min(1.4, gaps.length * 0.35);
+  const hasHardBlocker = hardBlockers.length > 0;
+
+  const qa = scoreGroup(normalized, CORE_QA_SIGNALS, 2.5, 4.5);
+  const auto = scoreGroup(normalized, AUTOMATION_SIGNALS, 1.5, 4.8);
+  const domain = scoreGroup(normalized, DOMAIN_PLATFORM_SIGNALS, 1.5, 4.2);
+  const process = scoreGroup(normalized, OWNERSHIP_PROCESS_SIGNALS, 2.5, 3.8);
+
+  let domainSummary =
+    domain.matched.length > 0
+      ? `${domain.matched.length} platform/domain signal${domain.matched.length > 1 ? "s" : ""} aligned.`
+      : "General platform requirements.";
+
+  if (hasHardBlocker) {
+    domain.score = Math.min(domain.score, 2.2);
+    domain.matched = [];
+    domainSummary = `Missing required platform: ${hardBlockers.map((h) => h.term).join(", ")}.`;
+    if (auto.matched.length === 0) {
+      auto.score = Math.min(auto.score, 2.0);
+    }
+  }
+
+  const totalPenalty = Math.min(
+    4.2,
+    detectedEcosystems.reduce((sum, eco) => sum + eco.penalty, 0)
+  );
 
   const weighted =
     qa.score * 0.3 +
@@ -380,30 +462,31 @@ export function analyzeJobFit(rawText: string): FitAnalysisResult {
     domain.score * 0.24 +
     process.score * 0.18;
 
-  const isQaRelevant =
-    qa.matched.length > 0 ||
-    auto.matched.length > 0 ||
-    domain.matched.length > 0 ||
-    /\b(qa|sdet|quality|test|tester|testing)\b/i.test(normalized);
+  let overallScore = weighted - (hasHardBlocker ? totalPenalty * 0.55 : totalPenalty * 0.4);
 
-  let overallScore = isQaRelevant
-    ? weighted - gapPenalty
-    : Math.min(4.2, weighted * 0.55);
+  if (hasHardBlocker) {
+    overallScore = Math.min(4.2, overallScore);
+  }
 
   overallScore = Math.max(1.5, Math.min(9.8, Math.round(overallScore * 10) / 10));
 
   let tier: FitTier = "Low";
   let verdictTitle = "Low Direct Match";
   let verdictSummary =
-    "The requirements show limited overlap with Kuldeep's QA/SDET, automation, builder, and multi-domain delivery profile.";
+    "The requirements show limited overlap with Kuldeep's verified QA/SDET, mobile/web CX, and automation history.";
   let recommendedAction =
-    "Confirm whether this opening requires dedicated QA/SDET ownership or a separate engineering track before scheduling.";
+    "Not a direct match for day-one specialized platform requirements. Only proceed if transferable QA fundamentals are acceptable with ramp-up.";
 
-  if (overallScore >= 8.2) {
+  if (hasHardBlocker) {
+    const missingNames = hardBlockers.map((h) => h.term).join(" & ");
+    verdictTitle = "Low Direct Match — Missing Core Platform";
+    verdictSummary = `This role requires hands-on ${missingNames}, which is not part of Kuldeep's verified work history. Only general QA process skills (test planning, regression, UAT, defect triage) transfer.`;
+    recommendedAction = `Hold off on shortlisting for immediate ${missingNames} delivery unless your team provides dedicated platform onboarding.`;
+  } else if (overallScore >= 8.2) {
     tier = "Excellent";
     verdictTitle = "Excellent Hiring Match";
     verdictSummary =
-      "Strong alignment across QA strategy, Selenium/Java/API automation, technical tooling, and multi-platform product delivery.";
+      "Strong alignment across QA strategy, Selenium/Java/POM/BDD & Playwright automation, mobile/Appium coverage, performance/load handling, and product delivery.";
     recommendedAction =
       "Strong shortlist candidate — advance to technical & SDET panel review and share the resume directly.";
   } else if (overallScore >= 6.8) {
@@ -431,7 +514,7 @@ export function analyzeJobFit(rawText: string): FitAnalysisResult {
       matchedSignals: qa.matched,
       summary:
         qa.matched.length > 0
-          ? `${qa.matched.length} requirement signal${qa.matched.length > 1 ? "s" : ""} matched directly.`
+          ? `${qa.matched.length} transferable QA signal${qa.matched.length > 1 ? "s" : ""} matched.`
           : "No explicit manual/functional QA keywords detected.",
     },
     {
@@ -443,7 +526,7 @@ export function analyzeJobFit(rawText: string): FitAnalysisResult {
       summary:
         auto.matched.length > 0
           ? `${auto.matched.length} automation/API signal${auto.matched.length > 1 ? "s" : ""} aligned.`
-          : "No explicit automation/API stack keywords detected.",
+          : "No verified automation/API stack keywords matched.",
     },
     {
       id: "domain",
@@ -451,10 +534,7 @@ export function analyzeJobFit(rawText: string): FitAnalysisResult {
       score: domain.score,
       weight: 24,
       matchedSignals: domain.matched,
-      summary:
-        domain.matched.length > 0
-          ? `${domain.matched.length} platform/domain signal${domain.matched.length > 1 ? "s" : ""} aligned.`
-          : "General platform requirements.",
+      summary: domainSummary,
     },
     {
       id: "ownership",
@@ -469,7 +549,11 @@ export function analyzeJobFit(rawText: string): FitAnalysisResult {
     },
   ];
 
-  const matchedEvidence = buildBestEvidenceAcrossPortfolio(normalized);
+  const matchedEvidence = buildBestEvidenceAcrossPortfolio(normalized, hasHardBlocker);
+  const gaps: GapItem[] = detectedEcosystems.map(({ term, note }) => ({
+    term,
+    note,
+  }));
 
   const reportLines = [
     `${PORTFOLIO_CONTACT.name} - ${PORTFOLIO_CONTACT.role} - ${requirementTitle} - Fit Check Report`,
@@ -483,11 +567,21 @@ export function analyzeJobFit(rawText: string): FitAnalysisResult {
     ...dimensions.map(
       (d) => `- ${d.label}: ${d.score.toFixed(1)}/10 (${d.weight}% weight)`
     ),
-    ``,
-    `Matched Experience & Evidence:`,
-    ...matchedEvidence.map((e) => `- ${e.area} (${e.source}): ${e.detail}`),
+    ...(matchedEvidence.length > 0
+      ? [
+          ``,
+          hasHardBlocker
+            ? `Transferable QA Experience (Non-Platform-Specific):`
+            : `Matched Experience & Evidence:`,
+          ...matchedEvidence.map((e) => `- ${e.area} (${e.source}): ${e.detail}`),
+        ]
+      : []),
     ...(gaps.length > 0
-      ? [``, `Gaps / Clarify in Interview:`, ...gaps.map((g) => `- ${g.term}: ${g.note}`)]
+      ? [
+          ``,
+          `Gaps / Missing Required Experience:`,
+          ...gaps.map((g) => `- ${g.term}: ${g.note}`),
+        ]
       : []),
     ``,
     `Recommendation: ${recommendedAction}`,
