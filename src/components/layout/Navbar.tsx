@@ -1,208 +1,289 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Menu, X, FileText, ScanLine } from "lucide-react";
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import {
+  Menu,
+  X,
+  Download,
+  Sparkles,
+  Copy,
+  Check,
+  Target,
+} from "lucide-react";
+import { RecruiterSnapshot } from "./RecruiterSnapshotModal";
+import { RoleFitModal } from "@/components/fit/RoleFitModal";
 import { profile } from "@/data/profile";
-import { getResumeHref, RESUME_FILENAME } from "@/lib/resume";
-import { useSpecMode } from "@/components/motion/SpecModeProvider";
 
-const NAV_ITEMS = [
-  { id: "about", label: "About" },
-  { id: "experience", label: "Experience" },
-  { id: "expertise", label: "Expertise" },
-  { id: "technology", label: "Technology" },
-  { id: "projects", label: "Projects" },
-  { id: "contact", label: "Contact" },
+const NAV_LINKS = [
+  { label: "About", href: "#about" },
+  { label: "Experience", href: "#experience" },
+  { label: "Projects", href: "#projects" },
+  { label: "Tech Stack", href: "#technology" },
+  { label: "Contact", href: "#contact" },
 ];
 
-export function Navbar() {
-  const { specMode, toggleSpecMode } = useSpecMode();
-  const [scrolled, setScrolled] = useState(false);
-  const [activeId, setActiveId] = useState<string>("");
-  const [mobileOpen, setMobileOpen] = useState(false);
+const FIT_CUES = [
+  "Expertise Fit Check",
+  "Paste JD · Score /10",
+  "Role Match Check",
+];
 
-  const resumeHref = getResumeHref(profile.resumePath);
+const FALLBACK_EMAIL = "rajpurohitkuldeep009@gmail.com";
+const RESUME_PATH = "/resume/Kuldeep-Singh-SDET-Resume.pdf";
+
+export function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [snapshotOpen, setSnapshotOpen] = useState(false);
+  const [fitModalOpen, setFitModalOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [cueIndex, setCueIndex] = useState(0);
+
+  const contactEmail =
+    (profile as { email?: string })?.email || FALLBACK_EMAIL;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 16);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
-    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
-      (el): el is HTMLElement => Boolean(el)
-    );
-    if (!sections.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      { rootMargin: "-25% 0px -55% 0px", threshold: [0.1, 0.35, 0.6] }
-    );
-
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
+    const interval = window.setInterval(() => {
+      setCueIndex((prev) => (prev + 1) % FIT_CUES.length);
+    }, 3600);
+    return () => window.clearInterval(interval);
   }, []);
 
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [mobileOpen]);
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(contactEmail);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard restricted
+    }
+  };
 
   return (
-    <header
-      className={`sticky top-0 z-40 transition-all duration-300 ${
-        scrolled
-          ? "border-b border-white/15 bg-[#171A22]/95 backdrop-blur-md"
-          : "border-b border-white/10 bg-[#0E1015]/90 backdrop-blur-sm"
-      }`}
-    >
-      <div className="mx-auto flex h-18 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-        <a
-          href="#"
-          className="group flex shrink-0 items-baseline gap-2.5 text-[#ECEEF2]"
-        >
-          {/* <span className="font-mono text-xs font-medium text-[#34D399]">01</span> */}
-          <span className="text-base font-semibold tracking-tight">{profile.name}</span>
-          {specMode && (
-            <span className="hidden font-mono text-[11px] text-[#818CF8] sm:inline">
-              [SEC-01:NAV]
-            </span>
-          )}
-        </a>
-
-        <nav
-          aria-label="Primary navigation"
-          className="hidden items-center gap-7 lg:flex"
-        >
-          {NAV_ITEMS.map((item) => {
-            const active = activeId === item.id;
-            return (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                aria-current={active ? "location" : undefined}
-                className={`relative py-2 text-sm tracking-wide transition-colors ${
-                  active
-                    ? "font-semibold text-[#ECEEF2]"
-                    : "font-medium text-[#C5CCD8] hover:text-[#ECEEF2]"
-                }`}
-              >
-                {item.label}
-                <span
-                  className={`absolute right-0 -bottom-0.5 left-0 h-[2px] rounded-full bg-[#34D399] transition-transform duration-200 ${
-                    active ? "scale-x-100" : "scale-x-0"
-                  }`}
-                />
-              </a>
-            );
-          })}
-        </nav>
-
-        <div className="hidden shrink-0 items-center gap-3 md:flex">
-          <button
-            type="button"
-            onClick={toggleSpecMode}
-            aria-pressed={specMode}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-semibold tracking-wide transition-colors ${
-              specMode
-                ? "border-[#818CF8] bg-[#818CF8] text-[#0E1015]"
-                : "border-white/20 bg-[#171A22] text-[#ECEEF2] hover:border-white/35"
-            }`}
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+          scrolled
+            ? "border-b border-white/10 bg-[#0E1015]/90 backdrop-blur-md"
+            : "border-b border-transparent bg-transparent"
+        }`}
+      >
+        <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-8">
+          {/* Primary Name */}
+          <Link
+            href="#top"
+            className="shrink-0 whitespace-nowrap text-base font-bold tracking-tight text-white transition hover:text-[#34D399] sm:text-lg"
           >
-            <ScanLine className="h-4 w-4" />
-            {specMode ? "SPEC: ON" : "Spec View"}
-          </button>
+            Kuldeep Singh
+          </Link>
 
-          <a
-            href={resumeHref}
-            download={RESUME_FILENAME}
-            className="inline-flex items-center gap-2 rounded-md border border-[#34D399] bg-[#34D399] px-4 py-2 text-xs font-semibold tracking-wide text-[#0E1015] transition-colors hover:border-[#ECEEF2] hover:bg-[#ECEEF2]"
-          >
-            <FileText className="h-4 w-4" />
-            Download Resume
-          </a>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label="Toggle menu"
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-nav-drawer"
-          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-md border border-white/20 bg-[#171A22] text-[#ECEEF2] hover:border-white/35 lg:hidden"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-      </div>
-
-      {mobileOpen && (
-        <div
-          id="mobile-nav-drawer"
-          className="border-t border-white/15 bg-[#171A22] px-5 py-5 lg:hidden"
-        >
-          <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
-            {NAV_ITEMS.map((item) => {
-              const active = activeId === item.id;
-              return (
+          {/* Center Spacer + Navigation Links */}
+          <div className="hidden flex-1 items-center justify-between gap-12 pl-10 lg:flex xl:pl-16">
+            <nav
+              aria-label="Primary"
+              className="flex items-center gap-7"
+            >
+              {NAV_LINKS.map((item) => (
                 <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  aria-current={active ? "location" : undefined}
-                  onClick={() => setMobileOpen(false)}
-                  className={`rounded-md px-3 py-2.5 text-base transition-colors ${
-                    active
-                      ? "bg-[#34D399]/12 font-semibold text-[#34D399]"
-                      : "font-medium text-[#ECEEF2] hover:bg-white/5"
-                  }`}
+                  key={item.href}
+                  href={item.href}
+                  className="whitespace-nowrap text-sm font-medium text-zinc-300 transition hover:text-white"
                 >
                   {item.label}
                 </a>
-              );
-            })}
+              ))}
+            </nav>
 
-            <div className="mt-3 flex flex-col gap-2.5 border-t border-white/15 pt-4 sm:flex-row">
+            {/* Action Buttons */}
+            <div className="flex shrink-0 items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setFitModalOpen(true)}
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#34D399]/40 bg-[#34D399]/10 px-3.5 py-1.5 text-sm font-medium text-[#34D399] transition hover:border-[#34D399]/75 hover:bg-[#34D399]/15"
+              >
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#34D399] opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#34D399]" />
+                </span>
+                <Target className="h-4 w-4" />
+                <span className="min-w-[142px] text-left">
+                  {FIT_CUES[cueIndex]}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSnapshotOpen(true)}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-[#171A22]/90 px-3 py-1.5 text-sm font-medium text-zinc-100 transition hover:border-[#818CF8]/70 hover:text-white"
+              >
+                <Sparkles className="h-4 w-4 text-[#818CF8]" />
+                <span>60s Snapshot</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                title={`Copy ${contactEmail}`}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-[#171A22]/90 px-3 py-1.5 text-sm font-medium text-zinc-100 transition hover:border-[#34D399]/70 hover:text-white"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-4 w-4 text-[#34D399]" />
+                    <span className="text-[#34D399]">Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4 text-zinc-300" />
+                    <span>Copy Email</span>
+                  </>
+                )}
+              </button>
+
+              <a
+                href={RESUME_PATH}
+                download="Kuldeep-Singh-SDET-Resume.pdf"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#34D399] px-3.5 py-1.5 text-sm font-semibold text-[#0E1015] transition hover:bg-[#34D399]/90"
+              >
+                <Download className="h-4 w-4" />
+                <span>Resume</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Tablet Actions (md to lg) */}
+          <div className="hidden items-center gap-2 md:flex lg:hidden">
+            <button
+              type="button"
+              onClick={() => setFitModalOpen(true)}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#34D399]/40 bg-[#34D399]/10 px-3 py-1.5 text-sm font-medium text-[#34D399]"
+            >
+              <Target className="h-4 w-4" />
+              <span>{FIT_CUES[cueIndex]}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSnapshotOpen(true)}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-[#171A22]/90 px-3 py-1.5 text-sm font-medium text-zinc-100"
+            >
+              <Sparkles className="h-4 w-4 text-[#818CF8]" />
+              <span>60s Snapshot</span>
+            </button>
+            <a
+              href={RESUME_PATH}
+              download="Kuldeep-Singh-SDET-Resume.pdf"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#34D399] px-3 py-1.5 text-sm font-semibold text-[#0E1015]"
+            >
+              <Download className="h-4 w-4" />
+              <span>Resume</span>
+            </a>
+          </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-[#171A22]/90 p-2 text-zinc-100 transition hover:border-white/30 md:hidden"
+          >
+            {mobileOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
+          </button>
+        </div>
+
+        {/* Mobile Drawer */}
+        {mobileOpen && (
+          <div className="border-t border-white/10 bg-[#0E1015]/95 px-5 pb-6 pt-4 backdrop-blur-md md:hidden">
+            <nav aria-label="Mobile" className="flex flex-col space-y-1.5">
+              {NAV_LINKS.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg px-3.5 py-2.5 text-base font-medium text-zinc-200 transition hover:bg-white/5 hover:text-white"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+
+            <div className="mt-4 flex flex-col gap-2.5 border-t border-white/10 pt-4">
               <button
                 type="button"
                 onClick={() => {
-                  toggleSpecMode();
                   setMobileOpen(false);
+                  setFitModalOpen(true);
                 }}
-                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-md border border-white/20 bg-[#0E1015] px-4 py-3 text-sm font-medium text-[#ECEEF2]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#34D399]/40 bg-[#34D399]/10 px-4 py-2.5 text-sm font-semibold text-[#34D399] transition hover:bg-[#34D399]/15"
               >
-                <ScanLine className="h-4 w-4" />
-                {specMode ? "Spec View: ON" : "Spec View: OFF"}
+                <Target className="h-4 w-4" />
+                <span>Experience &amp; Skill Expertise Fit Check</span>
               </button>
-              <a
-                href={resumeHref}
-                download={RESUME_FILENAME}
-                onClick={() => setMobileOpen(false)}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-[#34D399] px-4 py-3 text-sm font-semibold text-[#0E1015]"
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setSnapshotOpen(true);
+                }}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#171A22] px-4 py-2.5 text-sm font-medium text-white transition hover:border-[#818CF8]/70"
               >
-                <FileText className="h-4 w-4" />
-                Download Resume
+                <Sparkles className="h-4 w-4 text-[#818CF8]" />
+                <span>60s Recruiter Snapshot</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#171A22] px-4 py-2.5 text-sm font-medium text-white transition hover:border-[#34D399]/70"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-4 w-4 text-[#34D399]" />
+                    <span className="text-[#34D399]">Email Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4 text-zinc-300" />
+                    <span>Copy Email</span>
+                  </>
+                )}
+              </button>
+
+              <a
+                href={RESUME_PATH}
+                download="Kuldeep-Singh-SDET-Resume.pdf"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#34D399] px-4 py-2.5 text-sm font-semibold text-[#0E1015] transition hover:bg-[#34D399]/90"
+              >
+                <Download className="h-4 w-4" />
+                <span>Download Resume</span>
               </a>
             </div>
-          </nav>
-        </div>
-      )}
-    </header>
+          </div>
+        )}
+      </header>
+
+      <RecruiterSnapshot
+        isOpen={snapshotOpen}
+        onClose={() => setSnapshotOpen(false)}
+      />
+
+      <RoleFitModal
+        isOpen={fitModalOpen}
+        onClose={() => setFitModalOpen(false)}
+      />
+    </>
   );
 }
